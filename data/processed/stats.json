@@ -1,0 +1,19 @@
+{
+  "authors": [
+    "Антон Чехов",
+    "Лев Толстой",
+    "Фёдор Достоевский",
+    "Максим Горький",
+    "Валерий Брюсов",
+    "Николай Гоголь"
+  ],
+  "num_classes": 6,
+  "vocab_size": 188,
+  "train_fragments": 3070,
+  "validation_fragments": 534,
+  "test_fragments": 508,
+  "unique_works": 222,
+  "characters_in_train": 4584775,
+  "fragment_length_min": 1203,
+  "fragment_length_max": 1499
+}

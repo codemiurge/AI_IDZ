@@ -1,0 +1,2459 @@
+
+
+==================== FILE: audit_overlap.py ====================
+
+
+import csv
+import hashlib
+from itertools import combinations
+from pathlib import Path, PurePosixPath
+
+from ruts.datasets import RussianLiterature
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+DATA_DIR = ROOT / "data" / "raw" / "RusLit"
+SPLIT_FILE = ROOT / "reports" / "work_split.csv"
+
+MAPPING_REPORT = ROOT / "reports" / "overlap_mapping.csv"
+OVERLAP_REPORT = ROOT / "reports" / "overlap_audit.csv"
+
+# Порог используется только для классификации коротких текстов в отчёте.
+# На проверку полного вхождения он больше не влияет.
+SHORT_TEXT_THRESHOLD = 3000
+
+
+def normalize_path(value):
+    """Приводит абсолютные и относительные пути к единому виду."""
+    if not value:
+        return ""
+
+    parts = list(
+        PurePosixPath(str(value).replace("\\", "/")).parts
+    )
+    parts = [
+        part for part in parts
+        if part not in ("", ".", "/")
+    ]
+
+    lowered = [part.casefold() for part in parts]
+
+    if "russian_literature" in lowered:
+        index = lowered.index("russian_literature")
+        parts = parts[index + 1:]
+
+    return "/".join(part.casefold() for part in parts)
+
+
+def normalize_text(text):
+    """Удаляет пробелы и пунктуацию, оставляя буквы и цифры."""
+    return "".join(
+        char.lower()
+        for char in text
+        if char.isalnum()
+    )
+
+
+def read_split():
+    with SPLIT_FILE.open(
+        "r",
+        encoding="utf-8-sig",
+        newline=""
+    ) as file:
+        return list(csv.DictReader(file))
+
+
+def load_ruslit_records():
+    dataset = RussianLiterature(data_dir=DATA_DIR)
+
+    if not dataset.check_data():
+        raise RuntimeError("RusLit не прошёл проверку данных.")
+
+    return list(dataset.get_records(genre="prose"))
+
+
+def build_record_index(records):
+    """Создаёт индекс записей RusLit по относительным путям."""
+    index = {}
+
+    for record in records:
+        record_id = normalize_path(record.get("id"))
+        record_file = normalize_path(record.get("file"))
+
+        if record_id:
+            index[record_id] = record
+
+        if record_file:
+            index[record_file] = record
+
+    return index
+
+
+def match_record(row, record_index):
+    """Находит запись RusLit по source_file из work_split.csv."""
+    source_file = normalize_path(row.get("source_file"))
+
+    if source_file and source_file in record_index:
+        return record_index[source_file]
+
+    return None
+
+
+def save_csv(path, rows, fieldnames):
+    with path.open(
+        "w",
+        encoding="utf-8-sig",
+        newline=""
+    ) as file:
+        writer = csv.DictWriter(
+            file,
+            fieldnames=fieldnames
+        )
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+def main():
+    print("[1/6] Загружаем информацию о разделении...")
+
+    split_rows = read_split()
+    print(f"Произведений в отчёте: {len(split_rows)}")
+
+    print("\n[2/6] Загружаем тексты RusLit...")
+
+    records = load_ruslit_records()
+    print(f"Записей в RusLit: {len(records)}")
+
+    record_index = build_record_index(records)
+
+    print("\n[3/6] Сопоставляем произведения...")
+
+    matched_works = []
+    mapping_rows = []
+
+    for row in split_rows:
+        record = match_record(row, record_index)
+
+        if record is None:
+            mapping_rows.append({
+                "work_id": row["work_id"],
+                "author": row["author"],
+                "title": row["title"],
+                "split": row["split"],
+                "source_file": row["source_file"],
+                "match_status": "not_found",
+                "original_characters": row["characters"],
+                "normalized_characters": 0,
+            })
+            continue
+
+        text = record.get("text") or ""
+        normalized = normalize_text(text)
+
+        work = {
+            "work_id": row["work_id"],
+            "author": row["author"],
+            "title": row["title"],
+            "split": row["split"],
+            "source_file": row["source_file"],
+            "normalized": normalized,
+            "normalized_length": len(normalized),
+        }
+
+        matched_works.append(work)
+
+        if not normalized:
+            status = "empty_text"
+        elif len(normalized) < SHORT_TEXT_THRESHOLD:
+            status = "matched_short"
+        else:
+            status = "matched"
+
+        mapping_rows.append({
+            "work_id": row["work_id"],
+            "author": row["author"],
+            "title": row["title"],
+            "split": row["split"],
+            "source_file": row["source_file"],
+            "match_status": status,
+            "original_characters": row["characters"],
+            "normalized_characters": len(normalized),
+        })
+
+    matched_count = len(matched_works)
+    unmatched_count = len(split_rows) - matched_count
+
+    short_count = sum(
+        0 < work["normalized_length"] < SHORT_TEXT_THRESHOLD
+        for work in matched_works
+    )
+
+    empty_count = sum(
+        work["normalized_length"] == 0
+        for work in matched_works
+    )
+
+    print(f"Сопоставлено: {matched_count}")
+    print(f"Не сопоставлено: {unmatched_count}")
+    print(f"Коротких текстов: {short_count}")
+    print(f"Пустых текстов: {empty_count}")
+
+    save_csv(
+        MAPPING_REPORT,
+        mapping_rows,
+        [
+            "work_id",
+            "author",
+            "title",
+            "split",
+            "source_file",
+            "match_status",
+            "original_characters",
+            "normalized_characters",
+        ]
+    )
+
+    print(f"\nОтчёт сопоставления: {MAPPING_REPORT}")
+
+    print("\n[4/6] Ищем полные дубликаты и вложенные произведения...")
+
+    overlap_rows = []
+
+    # Проверка полных дубликатов по SHA-256.
+    hash_groups = {}
+
+    for work in matched_works:
+        normalized = work["normalized"]
+
+        if not normalized:
+            continue
+
+        digest = hashlib.sha256(
+            normalized.encode("utf-8")
+        ).hexdigest()
+
+        hash_groups.setdefault(digest, []).append(work)
+
+    for group in hash_groups.values():
+        if len(group) < 2:
+            continue
+
+        for first, second in combinations(group, 2):
+            overlap_rows.append({
+                "work_id_1": first["work_id"],
+                "author_1": first["author"],
+                "title_1": first["title"],
+                "split_1": first["split"],
+                "work_id_2": second["work_id"],
+                "author_2": second["author"],
+                "title_2": second["title"],
+                "split_2": second["split"],
+                "overlap_type": "exact_duplicate",
+                "shorter_length": min(
+                    first["normalized_length"],
+                    second["normalized_length"]
+                ),
+                "cross_split": first["split"] != second["split"],
+            })
+
+    # ВАЖНО: проверяем все непустые произведения,
+    # в том числе короткие рассказы менее 3000 символов.
+    eligible_works = [
+        work for work in matched_works
+        if work["normalized_length"] > 0
+    ]
+
+    print(
+        "Произведений, участвующих в проверке вхождений: "
+        f"{len(eligible_works)}"
+    )
+
+    for first, second in combinations(eligible_works, 2):
+        text_1 = first["normalized"]
+        text_2 = second["normalized"]
+
+        # Равные по длине тексты уже проверены через хеши.
+        if len(text_1) == len(text_2):
+            continue
+
+        if len(text_1) < len(text_2):
+            shorter, longer = first, second
+        else:
+            shorter, longer = second, first
+
+        if shorter["normalized"] in longer["normalized"]:
+            overlap_rows.append({
+                "work_id_1": shorter["work_id"],
+                "author_1": shorter["author"],
+                "title_1": shorter["title"],
+                "split_1": shorter["split"],
+                "work_id_2": longer["work_id"],
+                "author_2": longer["author"],
+                "title_2": longer["title"],
+                "split_2": longer["split"],
+                "overlap_type": "full_containment",
+                "shorter_length": shorter["normalized_length"],
+                "cross_split": shorter["split"] != longer["split"],
+            })
+
+    print("\n[5/6] Сохраняем результаты...")
+
+    save_csv(
+        OVERLAP_REPORT,
+        overlap_rows,
+        [
+            "work_id_1",
+            "author_1",
+            "title_1",
+            "split_1",
+            "work_id_2",
+            "author_2",
+            "title_2",
+            "split_2",
+            "overlap_type",
+            "shorter_length",
+            "cross_split",
+        ]
+    )
+
+    print(f"Отчёт совпадений: {OVERLAP_REPORT}")
+
+    print("\n[6/6] Итоги аудита...")
+
+    exact_count = sum(
+        row["overlap_type"] == "exact_duplicate"
+        for row in overlap_rows
+    )
+
+    containment_count = sum(
+        row["overlap_type"] == "full_containment"
+        for row in overlap_rows
+    )
+
+    cross_split_count = sum(
+        row["cross_split"]
+        for row in overlap_rows
+    )
+
+    print(f"Всего произведений в split: {len(split_rows)}")
+    print(f"Успешно сопоставлено: {matched_count}")
+    print(f"Не сопоставлено: {unmatched_count}")
+    print(f"Коротких текстов: {short_count}")
+    print(f"Пустых текстов: {empty_count}")
+    print(f"Полных дубликатов: {exact_count}")
+    print(f"Полных вхождений: {containment_count}")
+    print(f"Совпадений между разными выборками: {cross_split_count}")
+
+    if unmatched_count:
+        print(
+            "\nВНИМАНИЕ: есть несопоставленные произведения. "
+            "Проверьте overlap_mapping.csv."
+        )
+
+    if cross_split_count:
+        print(
+            "\nВНИМАНИЕ: найдены совпадения между train, "
+            "validation и test."
+        )
+    else:
+        print(
+            "\nСовпадений между разными выборками "
+            "в рамках проведённой проверки не найдено."
+        )
+
+    print("\nАудит завершён!")
+
+
+if __name__ == "__main__":
+    main()
+
+
+==================== FILE: build_vocab.py ====================
+
+
+import csv
+import json
+import hashlib
+
+from collections import Counter
+from pathlib import Path
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+DATA_DIR = PROJECT_ROOT / "data" / "processed"
+
+
+SPLITS = [
+    "train",
+    "validation",
+    "test",
+]
+
+
+def log(message):
+    print(message, flush=True)
+
+
+def read_csv(path):
+    with open(path, "r", encoding="utf-8-sig", newline="") as file:
+        return list(csv.DictReader(file))
+
+
+def main():
+    log("[1/5] Загружаем классы авторов...")
+
+    classes_path = DATA_DIR / "classes.json"
+
+    with open(classes_path, "r", encoding="utf-8") as file:
+        classes = json.load(file)
+
+    class_to_idx = {
+        author: index
+        for index, author in enumerate(classes)
+    }
+
+    log(f"Количество классов: {len(classes)}")
+
+    # --------------------------------------------------------
+    # ПРОВЕРКА ВЫБОРОК
+    # --------------------------------------------------------
+
+    log("\n[2/5] Проверяем CSV-файлы...")
+
+    all_work_ids = {}
+    all_fragment_hashes = {}
+
+    split_rows = {}
+
+    for split in SPLITS:
+        path = DATA_DIR / f"{split}.csv"
+
+        if not path.exists():
+            raise FileNotFoundError(path)
+
+        rows = read_csv(path)
+        split_rows[split] = rows
+
+        if not rows:
+            raise RuntimeError(f"Выборка {split} пуста")
+
+        log(f"{split}: {len(rows)} фрагментов")
+
+        for row in rows:
+            author = row["author"]
+            work_id = row["work_id"]
+            text = row["text"]
+
+            if author not in class_to_idx:
+                raise ValueError(
+                    f"Неизвестный автор в {split}: {author}"
+                )
+
+            if not text.strip():
+                raise ValueError(
+                    f"Пустой фрагмент в {split}: {work_id}"
+                )
+
+            # Проверяем, что произведения не пересекаются
+            # между обучением, валидацией и тестированием.
+            previous_split = all_work_ids.get(work_id)
+
+            if previous_split is not None and previous_split != split:
+                raise RuntimeError(
+                    f"Утечка произведения {work_id}: "
+                    f"{previous_split} и {split}"
+                )
+
+            all_work_ids[work_id] = split
+
+            # Проверяем точные дубликаты фрагментов.
+            digest = hashlib.sha256(
+                text.encode("utf-8")
+            ).hexdigest()
+
+            previous_fragment_split = all_fragment_hashes.get(digest)
+
+            if (
+                previous_fragment_split is not None
+                and previous_fragment_split != split
+            ):
+                raise RuntimeError(
+                    f"Обнаружен одинаковый фрагмент "
+                    f"в {previous_fragment_split} и {split}"
+                )
+
+            all_fragment_hashes[digest] = split
+
+    log("Пересечений произведений между выборками не обнаружено.")
+
+    # --------------------------------------------------------
+    # СТАТИСТИКА
+    # --------------------------------------------------------
+
+    log("\n[3/5] Анализируем распределение авторов...")
+
+    for split, rows in split_rows.items():
+        counts = Counter(row["author"] for row in rows)
+
+        log(f"\n{split.upper()}:")
+
+        for author in classes:
+            log(f"  {author}: {counts[author]}")
+
+    # --------------------------------------------------------
+    # СОЗДАНИЕ СЛОВАРЯ
+    # --------------------------------------------------------
+
+    log("\n[4/5] Создаём словарь символов...")
+
+    char_counts = Counter()
+
+    for row in split_rows["train"]:
+        char_counts.update(row["text"])
+
+    # 0 зарезервирован для дополнения последовательностей.
+    # 1 зарезервирован для неизвестных символов.
+    char_to_idx = {
+        "<PAD>": 0,
+        "<UNK>": 1,
+    }
+
+    for index, char in enumerate(sorted(char_counts), start=2):
+        char_to_idx[char] = index
+
+    vocab = {
+        "pad_token": "<PAD>",
+        "unk_token": "<UNK>",
+        "char_to_idx": char_to_idx,
+    }
+
+    with open(
+        DATA_DIR / "vocab.json",
+        "w",
+        encoding="utf-8",
+    ) as file:
+        json.dump(
+            vocab,
+            file,
+            ensure_ascii=False,
+            indent=2,
+        )
+
+    with open(
+        DATA_DIR / "label_to_idx.json",
+        "w",
+        encoding="utf-8",
+    ) as file:
+        json.dump(
+            class_to_idx,
+            file,
+            ensure_ascii=False,
+            indent=2,
+        )
+
+    # --------------------------------------------------------
+    # СТАТИСТИКА ИТОГОВ
+    # --------------------------------------------------------
+
+    log("\n[5/5] Сохраняем статистику...")
+
+    stats = {
+        "authors": classes,
+        "num_classes": len(classes),
+        "vocab_size": len(char_to_idx),
+        "train_fragments": len(split_rows["train"]),
+        "validation_fragments": len(split_rows["validation"]),
+        "test_fragments": len(split_rows["test"]),
+        "unique_works": len(all_work_ids),
+        "characters_in_train": sum(char_counts.values()),
+        "fragment_length_min": min(
+            len(row["text"]) for row in split_rows["train"]
+        ),
+        "fragment_length_max": max(
+            len(row["text"]) for row in split_rows["train"]
+        ),
+    }
+
+    with open(
+        DATA_DIR / "stats.json",
+        "w",
+        encoding="utf-8",
+    ) as file:
+        json.dump(
+            stats,
+            file,
+            ensure_ascii=False,
+            indent=2,
+        )
+
+    log(f"\nРазмер словаря: {len(char_to_idx)} символов")
+    log(f"Уникальных произведений: {len(all_work_ids)}")
+
+    log("\nПодготовка словаря завершена!")
+    log(f"Сохранено: {DATA_DIR / 'vocab.json'}")
+
+
+if __name__ == "__main__":
+    main()
+
+
+==================== FILE: check_dataset.py ====================
+
+
+from pathlib import Path
+from collections import Counter
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+DATA_DIR = (
+    PROJECT_ROOT
+    / "data"
+    / "raw"
+    / "RusLit"
+    / "russian_literature"
+)
+
+GENRES = ["prose", "poems", "publicism"]
+
+
+def log(message):
+    print(message, flush=True)
+
+
+def main():
+    log("[1/4] Проверяем путь к датасету...")
+
+    if not DATA_DIR.exists():
+        raise FileNotFoundError(f"Датасет не найден: {DATA_DIR}")
+
+    log(f"Датасет найден: {DATA_DIR}")
+
+    log("\n[2/4] Считаем произведения...")
+
+    for genre in GENRES:
+        genre_dir = DATA_DIR / genre
+
+        if not genre_dir.exists():
+            log(f"{genre}: папка отсутствует")
+            continue
+
+        author_counts = Counter()
+
+        for author_dir in genre_dir.iterdir():
+            if author_dir.is_dir():
+                count = sum(
+                    1 for file in author_dir.iterdir()
+                    if file.is_file() and file.suffix.lower() == ".txt"
+                )
+                author_counts[author_dir.name] = count
+
+        log(f"\n=== {genre.upper()} ===")
+
+        for author, count in sorted(author_counts.items()):
+            log(f"{author}: {count}")
+
+        log(f"Всего: {sum(author_counts.values())}")
+
+    log("\n[3/4] Проверяем чтение одного произведения...")
+
+    files = list((DATA_DIR / "prose").glob("*/*.txt"))
+
+    if not files:
+        log("Текстовые файлы не найдены!")
+        return
+
+    file = files[0]
+
+    log(f"Файл: {file.name}")
+    log(f"Автор: {file.parent.name}")
+    log("Читаем содержимое...")
+
+    content = file.read_text(encoding="utf-8-sig")
+
+    log(f"Успешно прочитано: {len(content)} символов")
+    log(f"Начало текста: {content[:300]}")
+
+    log("\n[4/4] Проверка завершена!")
+
+
+if __name__ == "__main__":
+    main()
+
+
+==================== FILE: dataset.py ====================
+
+
+import csv
+import json
+from pathlib import Path
+
+import torch
+from torch.utils.data import Dataset
+
+
+class CharacterDataset(Dataset):
+    def __init__(
+        self,
+        csv_path: Path,
+        vocab_path: Path,
+        labels_path: Path,
+        max_length: int = 1500,
+    ):
+        self.max_length = max_length
+
+        with open(vocab_path, "r", encoding="utf-8") as file:
+            vocab = json.load(file)
+
+        with open(labels_path, "r", encoding="utf-8") as file:
+            self.label_to_idx = json.load(file)
+
+        self.char_to_idx = vocab["char_to_idx"]
+
+        self.pad_idx = self.char_to_idx["<PAD>"]
+        self.unk_idx = self.char_to_idx["<UNK>"]
+
+        self.inputs = []
+        self.labels = []
+
+        with open(
+            csv_path,
+            "r",
+            encoding="utf-8-sig",
+            newline="",
+        ) as file:
+            reader = csv.DictReader(file)
+
+            for row in reader:
+                text = row["text"]
+                author = row["author"]
+
+                if author not in self.label_to_idx:
+                    raise ValueError(f"Неизвестный автор: {author}")
+
+                # Преобразуем каждый символ в его индекс.
+                encoded = [
+                    self.char_to_idx.get(char, self.unk_idx)
+                    for char in text[:self.max_length]
+                ]
+
+                # Дополняем последовательность до одинаковой длины.
+                encoded += [
+                    self.pad_idx
+                ] * (self.max_length - len(encoded))
+
+                self.inputs.append(encoded)
+                self.labels.append(self.label_to_idx[author])
+
+        self.inputs = torch.tensor(
+            self.inputs,
+            dtype=torch.long,
+        )
+
+        self.labels = torch.tensor(
+            self.labels,
+            dtype=torch.long,
+        )
+
+        print(
+            f"Загружено {len(self.labels)} фрагментов "
+            f"из {csv_path.name}",
+            flush=True,
+        )
+
+    def __len__(self):
+        return len(self.labels)
+
+    def __getitem__(self, index):
+        return self.inputs[index], self.labels[index]
+
+
+==================== FILE: download_dataset.py ====================
+
+
+from pathlib import Path
+
+from ruts.datasets import RussianLiterature
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = PROJECT_ROOT / "data" / "raw" / "RusLit"
+
+
+def main():
+    DATA_DIR.parent.mkdir(parents=True, exist_ok=True)
+
+    print("Загружаем оригинальный корпус RusLit...")
+    print(f"Путь: {DATA_DIR}")
+
+    dataset = RussianLiterature(data_dir=DATA_DIR)
+
+    # Скачивание и распаковка оригинального архива
+    dataset.download(force=True)
+
+    # Проверяем целостность
+    if dataset.check_data():
+        print("\nКорпус успешно загружен!")
+        print("Проверка целостности пройдена.")
+
+
+if __name__ == "__main__":
+    main()
+
+
+==================== FILE: evaluate_baseline_work_level.py ====================
+
+
+import csv
+import json
+from pathlib import Path
+from collections import defaultdict
+
+import joblib
+import numpy as np
+import matplotlib.pyplot as plt
+
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    classification_report,
+    confusion_matrix,
+    ConfusionMatrixDisplay,
+)
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+DATA_DIR = PROJECT_ROOT / "data" / "processed"
+MODEL_DIR = PROJECT_ROOT / "models"
+REPORTS_DIR = PROJECT_ROOT / "reports"
+
+MODEL_PATH = MODEL_DIR / "tfidf_svm.joblib"
+
+
+def log(message):
+    print(message, flush=True)
+
+
+def read_csv(path):
+    with open(
+        path,
+        "r",
+        encoding="utf-8-sig",
+        newline="",
+    ) as file:
+        return list(csv.DictReader(file))
+
+
+def main():
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    log("[1/5] Загружаем модель...")
+
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(MODEL_PATH)
+
+    artifact = joblib.load(MODEL_PATH)
+
+    vectorizer = artifact["vectorizer"]
+    classifier = artifact["classifier"]
+
+    classes = list(classifier.classes_)
+
+    log(f"Классов: {len(classes)}")
+
+    log("\n[2/5] Загружаем валидационную выборку...")
+
+    rows = read_csv(DATA_DIR / "validation.csv")
+
+    texts = [row["text"] for row in rows]
+    targets = [row["author"] for row in rows]
+
+    # Преобразуем тексты в TF-IDF признаки.
+    X = vectorizer.transform(texts)
+
+    log(f"Фрагментов: {len(rows)}")
+
+    log("\n[3/5] Получаем оценки классификатора...")
+
+    # decision_function возвращает оценки по классам.
+    scores = classifier.decision_function(X)
+
+    fragment_predictions = classifier.predict(X)
+
+    # Группируем фрагменты по произведениям.
+    work_groups = defaultdict(list)
+
+    for index, row in enumerate(rows):
+        work_groups[row["work_id"]].append(index)
+
+    log(f"Уникальных произведений: {len(work_groups)}")
+
+    # --------------------------------------------------------
+    # АГРЕГАЦИЯ ПО ПРОИЗВЕДЕНИЯМ
+    # --------------------------------------------------------
+
+    work_targets = []
+    work_predictions = []
+
+    work_results = []
+
+    for work_id, indexes in work_groups.items():
+
+        # Все фрагменты одного произведения
+        # обязаны иметь одного автора.
+        authors = {
+            rows[index]["author"]
+            for index in indexes
+        }
+
+        if len(authors) != 1:
+            raise RuntimeError(
+                f"Разные авторы в произведении {work_id}"
+            )
+
+        true_author = next(iter(authors))
+
+        # Усредняем оценки SVM по всем фрагментам.
+        mean_scores = scores[indexes].mean(axis=0)
+
+        predicted_index = int(np.argmax(mean_scores))
+        predicted_author = classes[predicted_index]
+
+        # Дополнительно считаем обычное голосование.
+        votes = [
+            fragment_predictions[index]
+            for index in indexes
+        ]
+
+        vote_counts = {
+            author: votes.count(author)
+            for author in classes
+        }
+
+        majority_author = max(
+            classes,
+            key=lambda author: (
+                vote_counts[author],
+                -classes.index(author),
+            ),
+        )
+
+        work_targets.append(true_author)
+        work_predictions.append(predicted_author)
+
+        work_results.append({
+            "work_id": work_id,
+            "true_author": true_author,
+            "predicted_author": predicted_author,
+            "majority_vote_author": majority_author,
+            "fragment_count": len(indexes),
+            "correct": predicted_author == true_author,
+        })
+
+    # --------------------------------------------------------
+    # МЕТРИКИ
+    # --------------------------------------------------------
+
+    log("\n[4/5] Рассчитываем метрики...")
+
+    accuracy = accuracy_score(
+        work_targets,
+        work_predictions,
+    )
+
+    macro_f1 = f1_score(
+        work_targets,
+        work_predictions,
+        labels=classes,
+        average="macro",
+        zero_division=0,
+    )
+
+    majority_accuracy = accuracy_score(
+        work_targets,
+        [item["majority_vote_author"] for item in work_results],
+    )
+
+    log("\n=== WORK-LEVEL CLASSIFICATION REPORT ===")
+
+    log(
+        classification_report(
+            work_targets,
+            work_predictions,
+            labels=classes,
+            target_names=classes,
+            digits=4,
+            zero_division=0,
+        )
+    )
+
+    log(f"Work-level Accuracy: {accuracy:.4f}")
+    log(f"Work-level Macro-F1: {macro_f1:.4f}")
+    log(f"Majority-vote Accuracy: {majority_accuracy:.4f}")
+
+    # --------------------------------------------------------
+    # СОХРАНЕНИЕ
+    # --------------------------------------------------------
+
+    log("\n[5/5] Сохраняем результаты...")
+
+    results_path = REPORTS_DIR / "baseline_work_predictions.csv"
+
+    with open(
+        results_path,
+        "w",
+        encoding="utf-8-sig",
+        newline="",
+    ) as file:
+
+        writer = csv.DictWriter(
+            file,
+            fieldnames=work_results[0].keys(),
+        )
+
+        writer.writeheader()
+        writer.writerows(work_results)
+
+    # Матрица ошибок по произведениям.
+    cm = confusion_matrix(
+        work_targets,
+        work_predictions,
+        labels=classes,
+    )
+
+    matrix_csv_path = REPORTS_DIR / "baseline_work_confusion.csv"
+
+    with open(
+        matrix_csv_path,
+        "w",
+        encoding="utf-8-sig",
+        newline="",
+    ) as file:
+
+        writer = csv.writer(file)
+
+        writer.writerow(["Истинный автор / Предсказание"] + classes)
+
+        for author, row in zip(classes, cm):
+            writer.writerow([author] + row.tolist())
+
+    fig, ax = plt.subplots(figsize=(11, 8))
+
+    display = ConfusionMatrixDisplay(
+        confusion_matrix=cm,
+        display_labels=classes,
+    )
+
+    display.plot(
+        ax=ax,
+        cmap="Blues",
+        xticks_rotation=45,
+        values_format="d",
+        colorbar=False,
+    )
+
+    ax.set_title("TF-IDF + LinearSVC — Work-level Validation")
+    ax.set_xlabel("Предсказанный автор")
+    ax.set_ylabel("Истинный автор")
+
+    plt.tight_layout()
+
+    plot_path = REPORTS_DIR / "baseline_work_confusion.png"
+
+    plt.savefig(
+        plot_path,
+        dpi=180,
+        bbox_inches="tight",
+    )
+
+    plt.close()
+
+    metrics = {
+        "model": "TF-IDF + LinearSVC",
+        "evaluation_level": "work",
+        "number_of_works": len(work_groups),
+        "accuracy": accuracy,
+        "macro_f1": macro_f1,
+        "majority_vote_accuracy": majority_accuracy,
+    }
+
+    with open(
+        REPORTS_DIR / "baseline_work_metrics.json",
+        "w",
+        encoding="utf-8",
+    ) as file:
+        json.dump(
+            metrics,
+            file,
+            ensure_ascii=False,
+            indent=4,
+        )
+
+    log("\nГотово!")
+
+    log(f"Результаты: {results_path}")
+    log(f"Матрица: {matrix_csv_path}")
+    log(f"График: {plot_path}")
+
+
+if __name__ == "__main__":
+    main()
+
+
+==================== FILE: evaluate_charcnn_work_level.py ====================
+
+
+import csv
+import json
+
+from collections import defaultdict
+from pathlib import Path
+
+import numpy as np
+import torch
+import matplotlib.pyplot as plt
+
+from torch.utils.data import DataLoader
+
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    classification_report,
+    confusion_matrix,
+    ConfusionMatrixDisplay,
+)
+
+from dataset import CharacterDataset
+from model import CharCNN
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+DATA_DIR = PROJECT_ROOT / "data" / "processed"
+MODEL_DIR = PROJECT_ROOT / "models"
+REPORTS_DIR = PROJECT_ROOT / "reports"
+
+MODEL_PATH = MODEL_DIR / "charcnn_best.pt"
+
+BATCH_SIZE = 32
+
+DEVICE = torch.device("cpu")
+
+
+def log(message):
+    print(message, flush=True)
+
+
+def read_csv(path):
+    with open(
+        path,
+        "r",
+        encoding="utf-8-sig",
+        newline="",
+    ) as file:
+        return list(csv.DictReader(file))
+
+
+def evaluate_method(
+    name,
+    classes,
+    targets,
+    predictions,
+):
+    accuracy = accuracy_score(targets, predictions)
+
+    macro_f1 = f1_score(
+        targets,
+        predictions,
+        labels=classes,
+        average="macro",
+        zero_division=0,
+    )
+
+    log(f"\n=== {name} ===")
+
+    log(
+        classification_report(
+            targets,
+            predictions,
+            labels=classes,
+            target_names=classes,
+            digits=4,
+            zero_division=0,
+        )
+    )
+
+    log(f"Work-level Accuracy: {accuracy:.4f}")
+    log(f"Work-level Macro-F1: {macro_f1:.4f}")
+
+    return {
+        "accuracy": accuracy,
+        "macro_f1": macro_f1,
+    }
+
+
+def save_confusion_matrix(targets, predictions, classes, path):
+    cm = confusion_matrix(
+        targets,
+        predictions,
+        labels=classes,
+    )
+
+    fig, ax = plt.subplots(figsize=(11, 8))
+
+    display = ConfusionMatrixDisplay(
+        confusion_matrix=cm,
+        display_labels=classes,
+    )
+
+    display.plot(
+        ax=ax,
+        cmap="Blues",
+        xticks_rotation=45,
+        values_format="d",
+        colorbar=False,
+    )
+
+    ax.set_title("CharCNN — Work-level Validation")
+    ax.set_xlabel("Предсказанный автор")
+    ax.set_ylabel("Истинный автор")
+
+    plt.tight_layout()
+    plt.savefig(path, dpi=180, bbox_inches="tight")
+    plt.close()
+
+    return cm
+
+
+def main():
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # --------------------------------------------------------
+    # 1. ЗАГРУЗКА МОДЕЛИ
+    # --------------------------------------------------------
+
+    log("[1/5] Загружаем checkpoint...")
+
+    if not MODEL_PATH.exists():
+        raise FileNotFoundError(MODEL_PATH)
+
+    checkpoint = torch.load(
+        MODEL_PATH,
+        map_location=DEVICE,
+        weights_only=True,
+    )
+
+    classes = checkpoint["classes"]
+
+    model = CharCNN(
+        vocab_size=checkpoint["vocab_size"],
+        num_classes=checkpoint["num_classes"],
+        embedding_dim=checkpoint["embedding_dim"],
+    )
+
+    model.load_state_dict(checkpoint["model_state_dict"])
+
+    model.to(DEVICE)
+    model.eval()
+
+    log(f"Лучшая эпоха: {checkpoint['best_epoch']}")
+    log(
+        f"Validation Macro-F1 при сохранении: "
+        f"{checkpoint['val_macro_f1']:.4f}"
+    )
+
+    # --------------------------------------------------------
+    # 2. ЗАГРУЗКА ВАЛИДАЦИИ
+    # --------------------------------------------------------
+
+    log("\n[2/5] Загружаем validation...")
+
+    validation_path = DATA_DIR / "validation.csv"
+
+    rows = read_csv(validation_path)
+
+    dataset = CharacterDataset(
+        validation_path,
+        DATA_DIR / "vocab.json",
+        DATA_DIR / "label_to_idx.json",
+        max_length=checkpoint["max_length"],
+    )
+
+    loader = DataLoader(
+        dataset,
+        batch_size=BATCH_SIZE,
+        shuffle=False,
+        num_workers=0,
+    )
+
+    # --------------------------------------------------------
+    # 3. ПОЛУЧЕНИЕ ПРЕДСКАЗАНИЙ
+    # --------------------------------------------------------
+
+    log("\n[3/5] Выполняем классификацию...")
+
+    all_probabilities = []
+    all_predictions = []
+
+    with torch.inference_mode():
+
+        for batch_index, (inputs, targets) in enumerate(loader, 1):
+
+            inputs = inputs.to(DEVICE)
+
+            logits = model(inputs)
+
+            probabilities = torch.softmax(logits, dim=1)
+
+            predictions = probabilities.argmax(dim=1)
+
+            all_probabilities.extend(
+                probabilities.cpu().numpy()
+            )
+
+            all_predictions.extend(
+                predictions.cpu().tolist()
+            )
+
+            if batch_index % 5 == 0:
+                log(
+                    f"Обработано батчей: "
+                    f"{batch_index}/{len(loader)}"
+                )
+
+    all_probabilities = np.asarray(all_probabilities)
+    all_predictions = np.asarray(all_predictions)
+
+    if len(rows) != len(all_predictions):
+        raise RuntimeError(
+            "Количество предсказаний не совпадает с CSV"
+        )
+
+    # --------------------------------------------------------
+    # 4. ГРУППИРОВКА ПО ПРОИЗВЕДЕНИЯМ
+    # --------------------------------------------------------
+
+    log("\n[4/5] Группируем фрагменты по произведениям...")
+
+    work_groups = defaultdict(list)
+
+    for index, row in enumerate(rows):
+        work_groups[row["work_id"]].append(index)
+
+    work_targets = []
+
+    mean_probability_predictions = []
+    majority_predictions = []
+
+    work_results = []
+
+    for work_id, indexes in work_groups.items():
+
+        authors = {
+            rows[index]["author"]
+            for index in indexes
+        }
+
+        if len(authors) != 1:
+            raise RuntimeError(
+                f"Разные авторы в произведении {work_id}"
+            )
+
+        true_author = next(iter(authors))
+
+        # Способ 1: усредняем вероятности всех фрагментов.
+        mean_probs = all_probabilities[indexes].mean(axis=0)
+
+        mean_pred_index = int(np.argmax(mean_probs))
+        mean_pred_author = classes[mean_pred_index]
+
+        # Способ 2: голосование отдельных предсказаний.
+        votes = all_predictions[indexes]
+
+        vote_counts = np.bincount(
+            votes,
+            minlength=len(classes),
+        )
+
+        majority_index = int(np.argmax(vote_counts))
+        majority_author = classes[majority_index]
+
+        work_targets.append(true_author)
+
+        mean_probability_predictions.append(mean_pred_author)
+        majority_predictions.append(majority_author)
+
+        work_results.append({
+            "work_id": work_id,
+            "true_author": true_author,
+            "mean_probability_author": mean_pred_author,
+            "majority_vote_author": majority_author,
+            "fragment_count": len(indexes),
+            "mean_probability_correct": (
+                mean_pred_author == true_author
+            ),
+            "majority_vote_correct": (
+                majority_author == true_author
+            ),
+        })
+
+    # --------------------------------------------------------
+    # МЕТРИКИ
+    # --------------------------------------------------------
+
+    mean_metrics = evaluate_method(
+        "MEAN PROBABILITY",
+        classes,
+        work_targets,
+        mean_probability_predictions,
+    )
+
+    majority_metrics = evaluate_method(
+        "MAJORITY VOTE",
+        classes,
+        work_targets,
+        majority_predictions,
+    )
+
+    # --------------------------------------------------------
+    # СОХРАНЕНИЕ
+    # --------------------------------------------------------
+
+    log("\n[5/5] Сохраняем результаты...")
+
+    results_path = REPORTS_DIR / "charcnn_work_predictions.csv"
+
+    with open(
+        results_path,
+        "w",
+        encoding="utf-8-sig",
+        newline="",
+    ) as file:
+
+        writer = csv.DictWriter(
+            file,
+            fieldnames=work_results[0].keys(),
+        )
+
+        writer.writeheader()
+        writer.writerows(work_results)
+
+    mean_matrix = save_confusion_matrix(
+        work_targets,
+        mean_probability_predictions,
+        classes,
+        REPORTS_DIR / "charcnn_work_confusion_mean.png",
+    )
+
+    majority_matrix = confusion_matrix(
+        work_targets,
+        majority_predictions,
+        labels=classes,
+    )
+
+    comparison = {
+        "model": "CharCNN",
+        "evaluation_level": "work",
+        "number_of_works": len(work_groups),
+        "mean_probability": mean_metrics,
+        "majority_vote": majority_metrics,
+    }
+
+    with open(
+        REPORTS_DIR / "charcnn_work_metrics.json",
+        "w",
+        encoding="utf-8",
+    ) as file:
+
+        json.dump(
+            comparison,
+            file,
+            ensure_ascii=False,
+            indent=4,
+        )
+
+    log("\n=== РЕЗУЛЬТАТЫ СОХРАНЕНЫ ===")
+    log(f"Количество произведений: {len(work_groups)}")
+    log(f"Предсказания: {results_path}")
+    log(
+        "Матрица ошибок: "
+        f"{REPORTS_DIR / 'charcnn_work_confusion_mean.png'}"
+    )
+    log(
+        "Метрики: "
+        f"{REPORTS_DIR / 'charcnn_work_metrics.json'}"
+    )
+
+
+if __name__ == "__main__":
+    main()
+
+
+==================== FILE: evaluate.py ====================
+
+
+import csv
+import json
+
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import torch
+
+from torch.utils.data import DataLoader
+from sklearn.metrics import (
+    accuracy_score,
+    f1_score,
+    classification_report,
+    confusion_matrix,
+    ConfusionMatrixDisplay,
+)
+
+from dataset import CharacterDataset
+from model import CharCNN
+
+
+# ============================================================
+# ПУТИ И ПАРАМЕТРЫ
+# ============================================================
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+DATA_DIR = PROJECT_ROOT / "data" / "processed"
+MODEL_DIR = PROJECT_ROOT / "models"
+REPORTS_DIR = PROJECT_ROOT / "reports"
+
+CHECKPOINT_PATH = MODEL_DIR / "charcnn_best.pt"
+
+BATCH_SIZE = 32
+
+DEVICE = torch.device("cpu")
+
+
+def log(message):
+    print(message, flush=True)
+
+
+def main():
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    # --------------------------------------------------------
+    # 1. ЗАГРУЗКА ОБУЧЕННОЙ МОДЕЛИ
+    # --------------------------------------------------------
+
+    log("[1/5] Загружаем checkpoint...")
+
+    if not CHECKPOINT_PATH.exists():
+        raise FileNotFoundError(CHECKPOINT_PATH)
+
+    checkpoint = torch.load(
+        CHECKPOINT_PATH,
+        map_location=DEVICE,
+        weights_only=True,
+    )
+
+    classes = checkpoint["classes"]
+
+    num_classes = checkpoint["num_classes"]
+
+    model = CharCNN(
+        vocab_size=checkpoint["vocab_size"],
+        num_classes=num_classes,
+        embedding_dim=checkpoint["embedding_dim"],
+    )
+
+    model.load_state_dict(checkpoint["model_state_dict"])
+
+    model.to(DEVICE)
+    model.eval()
+
+    log(f"Модель загружена: {CHECKPOINT_PATH}")
+    log(f"Лучшая эпоха: {checkpoint['best_epoch']}")
+    log(
+        "Macro-F1 при сохранении: "
+        f"{checkpoint['val_macro_f1']:.4f}"
+    )
+
+    # --------------------------------------------------------
+    # 2. ЗАГРУЗКА ВАЛИДАЦИОННОЙ ВЫБОРКИ
+    # --------------------------------------------------------
+
+    log("\n[2/5] Загружаем validation...")
+
+    dataset = CharacterDataset(
+        DATA_DIR / "validation.csv",
+        DATA_DIR / "vocab.json",
+        DATA_DIR / "label_to_idx.json",
+        max_length=checkpoint["max_length"],
+    )
+
+    loader = DataLoader(
+        dataset,
+        batch_size=BATCH_SIZE,
+        shuffle=False,
+        num_workers=0,
+    )
+
+    # --------------------------------------------------------
+    # 3. ПОЛУЧЕНИЕ ПРЕДСКАЗАНИЙ
+    # --------------------------------------------------------
+
+    log("\n[3/5] Выполняем классификацию...")
+
+    all_predictions = []
+    all_targets = []
+
+    with torch.inference_mode():
+
+        for batch_index, (inputs, targets) in enumerate(loader, 1):
+
+            inputs = inputs.to(DEVICE)
+
+            outputs = model(inputs)
+
+            predictions = outputs.argmax(dim=1)
+
+            all_predictions.extend(
+                predictions.cpu().tolist()
+            )
+
+            all_targets.extend(
+                targets.tolist()
+            )
+
+            if batch_index % 5 == 0:
+                log(
+                    f"Обработано батчей: {batch_index}"
+                    f"/{len(loader)}"
+                )
+
+    # --------------------------------------------------------
+    # 4. МЕТРИКИ
+    # --------------------------------------------------------
+
+    log("\n[4/5] Рассчитываем метрики...")
+
+    labels = list(range(num_classes))
+
+    accuracy = accuracy_score(
+        all_targets,
+        all_predictions,
+    )
+
+    macro_f1 = f1_score(
+        all_targets,
+        all_predictions,
+        labels=labels,
+        average="macro",
+        zero_division=0,
+    )
+
+    report_text = classification_report(
+        all_targets,
+        all_predictions,
+        labels=labels,
+        target_names=classes,
+        digits=4,
+        zero_division=0,
+    )
+
+    report_dict = classification_report(
+        all_targets,
+        all_predictions,
+        labels=labels,
+        target_names=classes,
+        output_dict=True,
+        zero_division=0,
+    )
+
+    log("\n=== CLASSIFICATION REPORT ===")
+    log(report_text)
+
+    log(f"Accuracy: {accuracy:.4f}")
+    log(f"Macro-F1: {macro_f1:.4f}")
+
+    # Сохраняем отчёт в CSV.
+    report_path = REPORTS_DIR / "validation_report.csv"
+
+    with open(
+        report_path,
+        "w",
+        encoding="utf-8-sig",
+        newline="",
+    ) as file:
+
+        fields = [
+            "author",
+            "precision",
+            "recall",
+            "f1-score",
+            "support",
+        ]
+
+        writer = csv.DictWriter(file, fieldnames=fields)
+
+        writer.writeheader()
+
+        for author in classes:
+            writer.writerow({
+                "author": author,
+                **report_dict[author],
+            })
+
+        for average in ["macro avg", "weighted avg"]:
+            writer.writerow({
+                "author": average,
+                **report_dict[average],
+            })
+
+    # --------------------------------------------------------
+    # 5. CONFUSION MATRIX
+    # --------------------------------------------------------
+
+    log("\n[5/5] Строим матрицу ошибок...")
+
+    cm = confusion_matrix(
+        all_targets,
+        all_predictions,
+        labels=labels,
+    )
+
+    # Сохраняем числовую матрицу.
+    matrix_csv_path = REPORTS_DIR / "confusion_matrix.csv"
+
+    with open(
+        matrix_csv_path,
+        "w",
+        encoding="utf-8-sig",
+        newline="",
+    ) as file:
+
+        writer = csv.writer(file)
+
+        writer.writerow(["Истинный автор / Предсказание"] + classes)
+
+        for author, row in zip(classes, cm):
+            writer.writerow([author] + row.tolist())
+
+    # График с абсолютными значениями.
+    fig, ax = plt.subplots(figsize=(11, 8))
+
+    display = ConfusionMatrixDisplay(
+        confusion_matrix=cm,
+        display_labels=classes,
+    )
+
+    display.plot(
+        ax=ax,
+        cmap="Blues",
+        xticks_rotation=45,
+        values_format="d",
+        colorbar=False,
+    )
+
+    ax.set_title("CharCNN — Confusion Matrix (Validation)")
+    ax.set_xlabel("Предсказанный автор")
+    ax.set_ylabel("Истинный автор")
+
+    plt.tight_layout()
+
+    plt.savefig(
+        REPORTS_DIR / "confusion_matrix.png",
+        dpi=180,
+        bbox_inches="tight",
+    )
+
+    plt.close()
+
+    # Нормализованная матрица:
+    # показывает долю предсказаний для каждого реального автора.
+    normalized_cm = confusion_matrix(
+        all_targets,
+        all_predictions,
+        labels=labels,
+        normalize="true",
+    )
+
+    fig, ax = plt.subplots(figsize=(11, 8))
+
+    display = ConfusionMatrixDisplay(
+        confusion_matrix=normalized_cm,
+        display_labels=classes,
+    )
+
+    display.plot(
+        ax=ax,
+        cmap="Blues",
+        xticks_rotation=45,
+        values_format=".2f",
+        colorbar=False,
+    )
+
+    ax.set_title("CharCNN — Normalized Confusion Matrix")
+    ax.set_xlabel("Предсказанный автор")
+    ax.set_ylabel("Истинный автор")
+
+    plt.tight_layout()
+
+    plt.savefig(
+        REPORTS_DIR / "confusion_matrix_normalized.png",
+        dpi=180,
+        bbox_inches="tight",
+    )
+
+    plt.close()
+
+    # --------------------------------------------------------
+    # СОХРАНЕНИЕ ОБЩИХ РЕЗУЛЬТАТОВ
+    # --------------------------------------------------------
+
+    metrics = {
+        "accuracy": accuracy,
+        "macro_f1": macro_f1,
+        "checkpoint_epoch": checkpoint["best_epoch"],
+        "checkpoint_validation_macro_f1": checkpoint["val_macro_f1"],
+        "samples": len(all_targets),
+        "authors": classes,
+    }
+
+    with open(
+        REPORTS_DIR / "validation_metrics.json",
+        "w",
+        encoding="utf-8",
+    ) as file:
+        json.dump(
+            metrics,
+            file,
+            ensure_ascii=False,
+            indent=4,
+        )
+
+    log("\n=== ГОТОВО ===")
+
+    log(f"Accuracy: {accuracy:.4f}")
+    log(f"Macro-F1: {macro_f1:.4f}")
+
+    log(f"\nОтчёт: {report_path}")
+    log(f"Матрица: {matrix_csv_path}")
+    log(
+        f"График: "
+        f"{REPORTS_DIR / 'confusion_matrix.png'}"
+    )
+    log(
+        f"Нормализованный график: "
+        f"{REPORTS_DIR / 'confusion_matrix_normalized.png'}"
+    )
+
+
+if __name__ == "__main__":
+    main()
+
+
+==================== FILE: inspect_records.py ====================
+
+
+from pathlib import Path
+from collections import Counter
+
+from ruts.datasets import RussianLiterature
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+# ВАЖНО: указываем RusLit, а не russian_literature.
+# Библиотека сама добавляет russian_literature к этому пути.
+DATA_DIR = (
+    PROJECT_ROOT
+    / "data"
+    / "raw"
+    / "RusLit"
+)
+
+
+def main():
+    print("[1/3] Подключаем датасет...", flush=True)
+
+    dataset = RussianLiterature(data_dir=DATA_DIR)
+
+    print(f"Путь к данным: {dataset.filepath}", flush=True)
+    print("Проверка данных:", dataset.check_data(), flush=True)
+
+    print("\n[2/3] Загружаем записи...", flush=True)
+
+    records = list(dataset.get_records())
+
+    print(f"Всего записей: {len(records)}", flush=True)
+
+    genre_counts = Counter(
+        record["genre"] for record in records
+    )
+
+    print("\nКоличество произведений по жанрам:")
+
+    for genre, count in sorted(genre_counts.items()):
+        print(f"{genre}: {count}")
+
+    prose_records = [
+        record for record in records
+        if record["genre"] == "prose"
+    ]
+
+    author_counts = Counter(
+        record["author"] for record in prose_records
+    )
+
+    print("\n[3/3] Авторы и количество произведений прозы:")
+
+    for author, count in sorted(
+        author_counts.items(),
+        key=lambda item: item[1],
+        reverse=True
+    ):
+        print(f"{author}: {count}")
+
+    print("\nПримеры произведений, отнесённых к драме:")
+
+    drama_records = [
+        record for record in records
+        if record["genre"] == "drama"
+    ]
+
+    for record in drama_records:
+        print(
+            f"{record['author']} — {record['title']} "
+            f"({len(record['text'])} символов)"
+        )
+
+    print("\nГотово!")
+
+
+if __name__ == "__main__":
+    main()
+
+
+==================== FILE: model.py ====================
+
+
+import torch.nn as nn
+
+
+class CharCNN(nn.Module):
+    def __init__(
+        self,
+        vocab_size: int,
+        num_classes: int,
+        embedding_dim: int = 24,
+    ):
+        super().__init__()
+
+        # Преобразование индексов символов в векторы.
+        self.embedding = nn.Embedding(
+            num_embeddings=vocab_size,
+            embedding_dim=embedding_dim,
+            padding_idx=0,
+        )
+
+        # Свёрточная часть нейросети.
+        self.features = nn.Sequential(
+
+            # Первый свёрточный блок.
+            nn.Conv1d(
+                embedding_dim,
+                48,
+                kernel_size=7,
+                padding=3,
+            ),
+            nn.BatchNorm1d(48),
+            nn.ReLU(),
+            nn.MaxPool1d(kernel_size=3),
+
+            # Второй свёрточный блок.
+            nn.Conv1d(
+                48,
+                96,
+                kernel_size=5,
+                padding=2,
+            ),
+            nn.BatchNorm1d(96),
+            nn.ReLU(),
+            nn.MaxPool1d(kernel_size=3),
+
+            # Третий свёрточный блок.
+            nn.Conv1d(
+                96,
+                96,
+                kernel_size=3,
+                padding=1,
+            ),
+            nn.BatchNorm1d(96),
+            nn.ReLU(),
+
+            # Сводим всю последовательность к одному вектору.
+            nn.AdaptiveMaxPool1d(1),
+        )
+
+        # Классификатор.
+        self.classifier = nn.Sequential(
+            nn.Dropout(0.35),
+
+            nn.Linear(96, 64),
+            nn.ReLU(),
+
+            nn.Dropout(0.25),
+
+            nn.Linear(64, num_classes),
+        )
+
+    def forward(self, x):
+        # x: [batch_size, sequence_length]
+
+        x = self.embedding(x)
+
+        # Conv1D ожидает формат:
+        # [batch_size, channels, sequence_length]
+        x = x.transpose(1, 2)
+
+        x = self.features(x)
+
+        # Убираем последнюю размерность.
+        x = x.squeeze(-1)
+
+        return self.classifier(x)
+
+
+==================== FILE: prepare_data.py ====================
+
+
+import csv
+import hashlib
+import json
+import random
+import re
+import unicodedata
+
+from collections import Counter
+from pathlib import Path
+
+from ruts.datasets import RussianLiterature
+
+
+# ============================================================
+# ПУТИ
+# ============================================================
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+DATA_DIR = PROJECT_ROOT / "data" / "raw" / "RusLit"
+OUTPUT_DIR = PROJECT_ROOT / "data" / "processed"
+REPORTS_DIR = PROJECT_ROOT / "reports"
+
+
+# ============================================================
+# ПАРАМЕТРЫ ЭКСПЕРИМЕНТА
+# ============================================================
+
+TARGET_AUTHORS = [
+    "Антон Чехов",
+    "Лев Толстой",
+    "Фёдор Достоевский",
+    "Максим Горький",
+    "Валерий Брюсов",
+    "Николай Гоголь",
+]
+
+RANDOM_SEED = 42
+
+HEADER_TRIM_CHARS = 250
+
+MIN_WORK_CHARS = 2500
+
+CHUNK_SIZE = 1500
+MIN_FRAGMENT_CHARS = 1200
+
+MAX_FRAGMENTS_PER_WORK = 30
+
+EXCLUDED_WORKS = {
+    ("Николай Гоголь", "ночь перед рождеством"),
+}
+
+
+# ============================================================
+# ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ
+# ============================================================
+
+def log(message):
+    print(message, flush=True)
+
+
+def normalize_title(title):
+    title = str(title).casefold().replace("ё", "е")
+    return re.sub(r"\s+", " ", title).strip()
+
+
+def normalize_text(text):
+    text = unicodedata.normalize("NFC", str(text))
+
+    text = text.replace("\r\n", "\n")
+    text = text.replace("\r", "\n")
+    text = text.replace("\t", " ")
+
+    text = re.sub(r" {2,}", " ", text)
+    text = re.sub(r" *\n *", "\n", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
+
+    return text.strip()
+
+
+def split_into_chunks(text):
+    """
+    Нарезает произведение на непересекающиеся
+    фрагменты примерно по CHUNK_SIZE символов.
+    """
+
+    chunks = []
+
+    start = 0
+
+    while start < len(text):
+        end = min(start + CHUNK_SIZE, len(text))
+
+        # Стараемся не разрезать последнее слово.
+        if end < len(text):
+            search_start = start + int(CHUNK_SIZE * 0.85)
+
+            space_pos = text.rfind(" ", search_start, end)
+            newline_pos = text.rfind("\n", search_start, end)
+
+            cut_pos = max(space_pos, newline_pos)
+
+            if cut_pos > start:
+                end = cut_pos
+
+        chunk = text[start:end].strip()
+
+        if len(chunk) >= MIN_FRAGMENT_CHARS:
+            chunks.append(chunk)
+
+        start = end
+
+    return chunks
+
+
+def limit_chunks(chunks):
+    """
+    Если произведение слишком длинное,
+    равномерно выбираем не более N фрагментов.
+    """
+
+    if len(chunks) <= MAX_FRAGMENTS_PER_WORK:
+        return list(enumerate(chunks))
+
+    total = len(chunks)
+    count = MAX_FRAGMENTS_PER_WORK
+
+    indexes = [
+        round(i * (total - 1) / (count - 1))
+        for i in range(count)
+    ]
+
+    return [(index, chunks[index]) for index in indexes]
+
+
+def save_csv(path, rows, fields):
+    with open(path, "w", encoding="utf-8-sig", newline="") as file:
+        writer = csv.DictWriter(file, fieldnames=fields)
+
+        writer.writeheader()
+        writer.writerows(rows)
+
+
+# ============================================================
+# ОСНОВНАЯ ПОДГОТОВКА
+# ============================================================
+
+def main():
+    random.seed(RANDOM_SEED)
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    REPORTS_DIR.mkdir(parents=True, exist_ok=True)
+
+    log("[1/6] Подключаем датасет...")
+
+    dataset = RussianLiterature(data_dir=DATA_DIR)
+
+    if not dataset.check_data():
+        raise RuntimeError("Проверка датасета не пройдена")
+
+    log("[2/6] Получаем произведения прозы...")
+
+    records = list(dataset.get_records(genre="prose"))
+
+    log(f"Получено произведений: {len(records)}")
+
+    # --------------------------------------------------------
+    # ФИЛЬТРАЦИЯ И ОЧИСТКА
+    # --------------------------------------------------------
+
+    log("\n[3/6] Фильтруем авторов и очищаем тексты...")
+
+    works = []
+    skipped = []
+
+    seen_hashes = {}
+
+    for record in records:
+        author = record["author"]
+        title = record["title"]
+
+        if author not in TARGET_AUTHORS:
+            continue
+
+        title_key = normalize_title(title)
+
+        if (author, title_key) in EXCLUDED_WORKS:
+            skipped.append({
+                "author": author,
+                "title": title,
+                "reason": "Известное пересечение с другим произведением",
+            })
+            continue
+
+        text = normalize_text(record["text"])
+
+        # Удаляем одинаковый по размеру начальный участок
+        # каждого произведения, чтобы снизить риск утечки.
+        text = text[HEADER_TRIM_CHARS:].strip()
+
+        if len(text) < MIN_WORK_CHARS:
+            skipped.append({
+                "author": author,
+                "title": title,
+                "reason": "Недостаточная длина текста",
+            })
+            continue
+
+        digest = hashlib.sha256(
+            text.encode("utf-8")
+        ).hexdigest()
+
+        if digest in seen_hashes:
+            skipped.append({
+                "author": author,
+                "title": title,
+                "reason": "Дубликат текста",
+            })
+            continue
+
+        seen_hashes[digest] = title
+
+        source_file = str(
+            record.get("file")
+            or record.get("id")
+            or f"{author}/{title}"
+        )
+
+        work_id = hashlib.sha1(
+            source_file.encode("utf-8")
+        ).hexdigest()[:12]
+
+        works.append({
+            "work_id": work_id,
+            "author": author,
+            "title": title,
+            "text": text,
+            "source_file": source_file,
+            "split": None,
+        })
+
+    # Проверяем количество произведений каждого автора.
+    author_counts = Counter(
+        work["author"] for work in works
+    )
+
+    log("\nКоличество произведений после фильтрации:")
+
+    for author in TARGET_AUTHORS:
+        count = author_counts[author]
+        log(f"{author}: {count}")
+
+        if count < 4:
+            raise RuntimeError(
+                f"Недостаточно произведений для автора {author}: {count}"
+            )
+
+    # --------------------------------------------------------
+    # РАЗДЕЛЕНИЕ ПО ПРОИЗВЕДЕНИЯМ
+    # --------------------------------------------------------
+
+    log("\n[4/6] Разделяем произведения на выборки...")
+
+    for author in TARGET_AUTHORS:
+        author_works = [
+            work for work in works
+            if work["author"] == author
+        ]
+
+        author_works.sort(key=lambda work: work["work_id"])
+
+        rng = random.Random(f"{RANDOM_SEED}:{author}")
+        rng.shuffle(author_works)
+
+        total = len(author_works)
+
+        test_count = max(1, round(total * 0.15))
+        val_count = max(1, round(total * 0.15))
+
+        test_works = author_works[:test_count]
+
+        val_works = author_works[
+            test_count:test_count + val_count
+        ]
+
+        train_works = author_works[
+            test_count + val_count:
+        ]
+
+        for work in train_works:
+            work["split"] = "train"
+
+        for work in val_works:
+            work["split"] = "validation"
+
+        for work in test_works:
+            work["split"] = "test"
+
+        log(
+            f"{author}: train={len(train_works)}, "
+            f"validation={len(val_works)}, "
+            f"test={len(test_works)}"
+        )
+
+    # --------------------------------------------------------
+    # НАРЕЗКА НА ФРАГМЕНТЫ
+    # --------------------------------------------------------
+
+    log("\n[5/6] Формируем текстовые фрагменты...")
+
+    split_rows = {
+        "train": [],
+        "validation": [],
+        "test": [],
+    }
+
+    work_report = []
+
+    for work in works:
+        chunks = split_into_chunks(work["text"])
+        selected_chunks = limit_chunks(chunks)
+
+        if not selected_chunks:
+            skipped.append({
+                "author": work["author"],
+                "title": work["title"],
+                "reason": "Не удалось сформировать фрагменты",
+            })
+            continue
+
+        work_report.append({
+            "work_id": work["work_id"],
+            "author": work["author"],
+            "title": work["title"],
+            "split": work["split"],
+            "characters": len(work["text"]),
+            "fragments": len(selected_chunks),
+            "source_file": work["source_file"],
+        })
+
+        for fragment_index, chunk in selected_chunks:
+            split_rows[work["split"]].append({
+                "text": chunk,
+                "author": work["author"],
+                "work_id": work["work_id"],
+                "title": work["title"],
+                "fragment_index": fragment_index,
+            })
+
+    # --------------------------------------------------------
+    # СОХРАНЕНИЕ
+    # --------------------------------------------------------
+
+    log("\n[6/6] Сохраняем результаты...")
+
+    fields = [
+        "text",
+        "author",
+        "work_id",
+        "title",
+        "fragment_index",
+    ]
+
+    for split_name, rows in split_rows.items():
+        random.Random(
+            f"{RANDOM_SEED}:{split_name}"
+        ).shuffle(rows)
+
+        output_path = OUTPUT_DIR / f"{split_name}.csv"
+
+        save_csv(output_path, rows, fields)
+
+        authors_in_split = Counter(
+            row["author"] for row in rows
+        )
+
+        unique_works = len({
+            row["work_id"] for row in rows
+        })
+
+        log(f"\n{split_name.upper()}:")
+        log(f"Фрагментов: {len(rows)}")
+        log(f"Произведений: {unique_works}")
+
+        for author in TARGET_AUTHORS:
+            log(
+                f"  {author}: "
+                f"{authors_in_split[author]} фрагментов"
+            )
+
+        log(f"Файл: {output_path}")
+
+    save_csv(
+        REPORTS_DIR / "work_split.csv",
+        work_report,
+        [
+            "work_id",
+            "author",
+            "title",
+            "split",
+            "characters",
+            "fragments",
+            "source_file",
+        ],
+    )
+
+    save_csv(
+        REPORTS_DIR / "skipped_works.csv",
+        skipped,
+        ["author", "title", "reason"],
+    )
+
+    with open(
+        OUTPUT_DIR / "classes.json",
+        "w",
+        encoding="utf-8",
+    ) as file:
+        json.dump(
+            TARGET_AUTHORS,
+            file,
+            ensure_ascii=False,
+            indent=4,
+        )
+
+    log("\nПодготовка данных завершена!")
+
+
+if __name__ == "__main__":
+    main()
+
+

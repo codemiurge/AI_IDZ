@@ -1,0 +1,8 @@
+{
+    "model": "TF-IDF + LinearSVC",
+    "evaluation_level": "work",
+    "number_of_works": 32,
+    "accuracy": 1.0,
+    "macro_f1": 1.0,
+    "majority_vote_accuracy": 1.0
+}

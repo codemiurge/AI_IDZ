@@ -1,0 +1,13 @@
+{
+    "model": "CharCNN",
+    "evaluation_level": "work",
+    "number_of_works": 32,
+    "mean_probability": {
+        "accuracy": 0.6875,
+        "macro_f1": 0.5673825085589791
+    },
+    "majority_vote": {
+        "accuracy": 0.65625,
+        "macro_f1": 0.5354497354497354
+    }
+}

@@ -1,0 +1,223 @@
+﻿work_id,author,title,split,source_file,match_status,original_characters,normalized_characters
+32c7e883807c,Валерий Брюсов,Алтарь победы,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Алтарь победы.txt,matched,856915,687334
+60c3e48c8f70,Валерий Брюсов,Бемоль,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Бемоль.txt,matched,10530,8831
+01b1853809b4,Валерий Брюсов,В башне,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\В башне.txt,matched,8155,6696
+38365168c345,Валерий Брюсов,В зеркале,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\В зеркале.txt,matched,20346,16555
+9101723cb7c2,Валерий Брюсов,В подземной тюрьме,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\В подземной тюрьме.txt,matched,19319,15806
+0d02c729e9ce,Валерий Брюсов,Восстание машин,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Восстание машин.txt,matched,14776,12211
+45e78c88377a,Валерий Брюсов,Гора Звезды,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Гора Звезды.txt,matched,122976,97724
+b57b36422ea2,Валерий Брюсов,Декадент,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Декадент.txt,matched,75378,59750
+65d1915013a8,Валерий Брюсов,Дитя и безумец,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Дитя и безумец.txt,matched,5721,4678
+61c2154d0030,Валерий Брюсов,За себя или за другую,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\За себя или за другую.txt,matched,14885,12111
+71f140af8e79,Валерий Брюсов,Защита,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Защита.txt,matched,11933,9654
+ae14e8513831,Валерий Брюсов,Моцарт,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Моцарт.txt,matched,103340,82017
+36c776a52aa0,Валерий Брюсов,Мраморная головка,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Мраморная головка.txt,matched,6933,5563
+82e18132433f,Валерий Брюсов,Ночное путешествие,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Ночное путешествие.txt,matched,7427,6191
+7210bf484529,Валерий Брюсов,Обручение Даши,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Обручение Даши.txt,matched,110576,87430
+db7c33a1fe6e,Валерий Брюсов,Огненный ангел,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Огненный ангел.txt,matched,625640,503408
+406366517999,Валерий Брюсов,Первая любовь,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Первая любовь.txt,matched,9656,7848
+5138a72b088e,Валерий Брюсов,Под Старым мостом,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Под Старым мостом.txt,matched,24928,20059
+e21d7094a413,Валерий Брюсов,Последние мученики,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Последние мученики.txt,matched,22515,18491
+79eb9aec6cd9,Валерий Брюсов,Последние страницы из дневника женщины,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Последние страницы из дневника женщины.txt,matched,97949,77290
+7081d8abe467,Валерий Брюсов,Предсмертный бред Вергилия,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Предсмертный бред Вергилия.txt,matched,8939,7347
+88c6eb0ddde2,Валерий Брюсов,"Рассказы Маши, с реки Мологи, под городом Устюжна",train,"G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Рассказы Маши, с реки Мологи, под городом Устюжна.txt",matched,9378,7425
+0b4d9c7d431a,Валерий Брюсов,Республика Южного Креста,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Республика Южного Креста.txt,matched,41557,34978
+f759fd561f7f,Валерий Брюсов,Рея Сильвия,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Рея Сильвия.txt,matched,52384,42665
+792a8dbe208c,Валерий Брюсов,Семь земных соблазнов,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Семь земных соблазнов.txt,matched,69164,56257
+aad7cc31f3e5,Валерий Брюсов,Сестры,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Сестры.txt,matched,26703,21160
+0d2c7db6174f,Валерий Брюсов,"Теперь, - когда я проснулся...",validation,"G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Теперь, - когда я проснулся....txt",matched,16270,13361
+4ae1f1436290,Валерий Брюсов,Через пятнадцать лет,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Через пятнадцать лет.txt,matched,17262,14053
+f4a844e91712,Валерий Брюсов,"Элули, сын Элули",train,"G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Элули, сын Элули.txt",matched,15870,13074
+e6ea8a8818b6,Валерий Брюсов,Юпитер поверженный,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Bryusov\Юпитер поверженный.txt,matched,278721,223782
+fe0253a957e1,Антон Чехов,Агафья,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Агафья.txt,matched,18624,14713
+474dcd836856,Антон Чехов,Альбом,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Альбом.txt,matched,3553,3019
+0eaf58ba8b28,Антон Чехов,Анна на шее,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Анна на шее.txt,matched,24381,19557
+aaa860d1aecb,Антон Чехов,Анюта,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Анюта.txt,matched,7145,5734
+df0d88a0813a,Антон Чехов,Аптекарша,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Аптекарша.txt,matched,8992,7140
+04e5a2ce812e,Антон Чехов,Ариадна,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Ариадна.txt,matched,50321,39970
+0eb1003310ab,Антон Чехов,Архиерей,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Архиерей.txt,matched,29235,23107
+772bbd178a06,Антон Чехов,"Ах, зубы",train,"G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Ах, зубы.txt",matched,3727,3069
+bf2307d08125,Антон Чехов,Бабы,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Бабы.txt,matched,23696,18617
+68c7ad5800d2,Антон Чехов,Баран и барышня,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Баран и барышня.txt,matched_short,3236,2582
+970c4be5743d,Антон Чехов,Барыня,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Барыня.txt,matched,34597,26732
+81206a415653,Антон Чехов,Беглец,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Беглец.txt,matched,12861,10333
+f02fb963bedf,Антон Чехов,Беда 1886,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Беда 1886.txt,matched,6647,5371
+b132acb545aa,Антон Чехов,Беда 1887,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Беда 1887.txt,matched,11385,9216
+ef6cc41f37d0,Антон Чехов,Беззащитное существо,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Беззащитное существо.txt,matched,8296,6629
+95a7036c1f29,Антон Чехов,Белолобый,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Белолобый.txt,matched,9734,7858
+411480c7ffea,Антон Чехов,Беседа пьяного с трезвым чёртом,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Беседа пьяного с трезвым чёртом.txt,matched_short,3199,2684
+88068c36004e,Антон Чехов,Брак по расчёту,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Брак по расчёту.txt,matched,7193,5794
+b2e3e6a2c093,Антон Чехов,Брожение умов,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Брожение умов.txt,matched,6318,5218
+596645b27e21,Антон Чехов,Бумажник,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Бумажник.txt,matched,4587,3755
+28be8b30bc8f,Антон Чехов,В аптеке,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\В аптеке.txt,matched,6941,5665
+7be78673f88e,Антон Чехов,В вагоне,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\В вагоне.txt,matched,9121,7099
+bf15d847eb29,Антон Чехов,В овраге,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\В овраге.txt,matched,71045,55461
+429eb573e17f,Антон Чехов,В потёмках,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\В потёмках.txt,matched,7571,5982
+b4e7b3dd8c8d,Антон Чехов,В ссылке,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\В ссылке.txt,matched,16583,12999
+d353a0f97f6a,Антон Чехов,В суде,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\В суде.txt,matched,12250,9967
+2d0bc7d1c8e0,Антон Чехов,Ванька,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Ванька.txt,matched,6925,5710
+e7c77861b1c5,Антон Чехов,Ведьма,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Ведьма.txt,matched,21462,16859
+efba784805fe,Антон Чехов,Верочка,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Верочка.txt,matched,23893,19106
+4361f880ed4a,Антон Чехов,Винт,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Винт.txt,matched,6312,5108
+9bff08e1ae52,Антон Чехов,Водевиль,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Водевиль.txt,matched,6527,5128
+7c41cf23a501,Антон Чехов,Володя,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Володя.txt,matched,23150,18221
+54651b219ca2,Антон Чехов,Восклицательный знак,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Восклицательный знак.txt,matched,8049,6452
+6e423ffde13d,Антон Чехов,Враги,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Враги.txt,matched,24998,19942
+4b7cfd1e4e79,Антон Чехов,Встреча весны,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Встреча весны.txt,matched,5554,4641
+33b6018749d0,Антон Чехов,Выигрышный билет,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Выигрышный билет.txt,matched,8293,6609
+9fc000b4e6ef,Антон Чехов,Глупый француз,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Глупый француз.txt,matched,5524,4389
+84b9b0b2376f,Антон Чехов,Горе,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Горе.txt,matched,9538,7590
+ad4ce8fbf482,Антон Чехов,Гость,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Гость.txt,matched,6935,5551
+c4edf62a1721,Антон Чехов,Грешник из Толедо,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Грешник из Толедо.txt,matched,10380,8431
+94402bc1819d,Антон Чехов,Гриша,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Гриша.txt,matched,5318,4373
+5f9411a2f0bc,Антон Чехов,Гусев,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Гусев.txt,matched,23531,18422
+defe9726430d,Антон Чехов,Дама с собачкой,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Дама с собачкой.txt,matched,30713,24302
+ab1afacb7279,Антон Чехов,Дачники,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Дачники.txt,matched_short,2959,2493
+706000521b2a,Антон Чехов,Дачница,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Дачница.txt,matched,4383,3695
+571f58010fa4,Антон Чехов,Два скандала,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Два скандала.txt,matched,19204,15374
+290cc2fd17b0,Антон Чехов,Двадцать девятое июня,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Двадцать девятое июня.txt,matched,12327,9601
+1742ff2852aa,Антон Чехов,День за городом,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\День за городом.txt,matched,10620,8518
+613d5714f2cb,Антон Чехов,Детвора,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Детвора.txt,matched,9057,7282
+93e8a440388d,Антон Чехов,Дипломат,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Дипломат.txt,matched,6997,5372
+b9e732455aff,Антон Чехов,Дом с мезонином,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Дом с мезонином.txt,matched,34367,27276
+aeb418695f7b,Антон Чехов,Дома,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Дома.txt,matched,17310,13788
+a7d1a89a98b5,Антон Чехов,Дорогая собака,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Дорогая собака.txt,matched,3986,3165
+8c1a8e79c66f,Антон Чехов,Дорогие уроки,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Дорогие уроки.txt,matched,11750,9523
+4ab8af77bc7b,Антон Чехов,Дочь Альбиона,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Дочь Альбиона.txt,matched,6224,4945
+e8cf4d01ccd5,Антон Чехов,Драма на охоте,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Драма на охоте.txt,matched,339920,265323
+b99d07d2ee1a,Антон Чехов,Душечка,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Душечка.txt,matched,23221,18463
+f1bd569f843e,Антон Чехов,Дуэль,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Дуэль.txt,matched,193976,152289
+975165116fc7,Антон Чехов,Злоумышленник,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Злоумышленник.txt,matched,6405,5029
+b82ab8ebf588,Антон Чехов,Ионыч,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Ионыч.txt,matched,33320,26365
+88f9fcde8364,Антон Чехов,Каштанка,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Каштанка.txt,matched,36567,29281
+5bf199dff11a,Антон Чехов,Крыжовник,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Крыжовник.txt,matched,19493,15507
+16366fdb8176,Антон Чехов,Лошадиная фамилия,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Лошадиная фамилия.txt,matched,5918,4674
+1c5eb3f5a276,Антон Чехов,Налим,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Налим.txt,matched,8145,6365
+3f01ca37c106,Антон Чехов,О любви,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\О любви.txt,matched,17971,14388
+a298311c714a,Антон Чехов,Палата №6,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Палата №6.txt,matched,102477,81908
+247260e813c3,Антон Чехов,Пересолил,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Пересолил.txt,matched,6895,5429
+8a1405085fa8,Антон Чехов,Смерть чиновника,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Смерть чиновника.txt,matched,4323,3522
+8bf71f3ac169,Антон Чехов,Толстый и тонкий,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Толстый и тонкий.txt,matched_short,3235,2712
+84c50a00baff,Антон Чехов,Тоска,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Тоска.txt,matched,9116,7166
+46da3915c75e,Антон Чехов,Хамелеон,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Хамелеон.txt,matched,5559,4406
+09e4f466e99f,Антон Чехов,Хирургия,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Хирургия.txt,matched,5893,4760
+48c360805c00,Антон Чехов,Человек в футляре,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Chekhov\Человек в футляре.txt,matched,24570,19459
+1c532f492915,Фёдор Достоевский,Бедные люди,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Бедные люди.txt,matched,252811,197505
+c83d42c8f171,Фёдор Достоевский,Белые ночи,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Белые ночи.txt,matched,101655,78860
+dfc8cd8e0b42,Фёдор Достоевский,Бесы,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Бесы.txt,matched,1257206,994129
+00be12893018,Фёдор Достоевский,Бобок,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Бобок.txt,matched,29339,22846
+9ecb8d5f52d6,Фёдор Достоевский,Братья Карамазовы,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Братья Карамазовы.txt,matched,1811882,1422817
+3dee793b878e,Фёдор Достоевский,Вечный муж,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Вечный муж.txt,matched,274914,216267
+f28b3a8daa7d,Фёдор Достоевский,Господин Прохарчин,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Господин Прохарчин.txt,matched,65090,52332
+0a5e3c50cfbe,Фёдор Достоевский,Два самоубийства,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Два самоубийства.txt,matched,6085,5074
+bb1d59dbcdbc,Фёдор Достоевский,Двойник,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Двойник.txt,matched,321026,255969
+411bb59eea10,Фёдор Достоевский,Дневник писателя,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Дневник писателя.txt,matched,1186168,949714
+20b5b59e765f,Фёдор Достоевский,Домовой,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Домовой.txt,matched,5003,4066
+4de3fd167f3a,Фёдор Достоевский,Дядюшкин сон,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Дядюшкин сон.txt,matched,262516,206529
+05fe40baf1f6,Фёдор Достоевский,Записки из подполья,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Записки из подполья.txt,matched,213294,167887
+9f0938ff1992,Фёдор Достоевский,Игрок,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Игрок.txt,matched,276858,217161
+54cdc33eb0a3,Фёдор Достоевский,Идиот,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Идиот.txt,matched,1305638,1027996
+08200195e20c,Фёдор Достоевский,Короткая,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Короткая.txt,matched,78890,61506
+fe4168015edb,Фёдор Достоевский,Крокодил,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Крокодил.txt,matched,70197,55509
+abf9407d30b6,Фёдор Достоевский,Маленький герой,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Маленький герой.txt,matched,75864,60113
+ef7947b2d575,Фёдор Достоевский,Мальчик у Христа на ёлке,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Мальчик у Христа на ёлке.txt,matched,10560,8416
+0e7beff2313c,Фёдор Достоевский,Неточка Незванова,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Неточка Незванова.txt,matched,339155,267616
+446551904183,Фёдор Достоевский,Петербургские сновидения в стихах и в прозе,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Петербургские сновидения в стихах и в прозе.txt,matched,45988,36912
+ac692a3d2aac,Фёдор Достоевский,Подросток,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Подросток.txt,matched,1144615,891547
+ea02814bb376,Фёдор Достоевский,Ползунков,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Ползунков.txt,matched,28171,21759
+434faae94ee0,Фёдор Достоевский,Роман в девяти письмах,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Роман в девяти письмах.txt,matched,23619,19227
+84e7a0f73314,Фёдор Достоевский,Село Степанчиково и его обитатели,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Село Степанчиково и его обитатели.txt,matched,423472,328142
+8fe04bf6896f,Фёдор Достоевский,Скверный анекдот,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Скверный анекдот.txt,matched,105457,84087
+9ce22fb6fb24,Фёдор Достоевский,Слабое сердце,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Слабое сердце.txt,matched,82625,63254
+bbc4cb8897c0,Фёдор Достоевский,Сон смешного человека,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Сон смешного человека.txt,matched,41267,32435
+c2fb7ad49b95,Фёдор Достоевский,Униженные и оскорблённые,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Униженные и оскорблённые.txt,matched,713635,554315
+be14c1dc0a8c,Фёдор Достоевский,Хозяйка,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Хозяйка.txt,matched,150963,118365
+b65aa784ee05,Фёдор Достоевский,Честный вор,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Честный вор.txt,matched,29865,22749
+ece608e4c93f,Фёдор Достоевский,Чужая жена и муж под кроватью,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Чужая жена и муж под кроватью.txt,matched,72720,55899
+c53e63adc8ae,Фёдор Достоевский,Ёлка и свадьба,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Dostoevsky\Ёлка и свадьба.txt,matched,15032,12180
+1cbda7031024,Николай Гоголь,Вечера на хуторе близ Диканьки,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Вечера на хуторе близ Диканьки.txt,matched,389171,306096
+eadba833bd12,Николай Гоголь,Вий,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Вий.txt,matched,74351,59385
+66a2923bb1ab,Николай Гоголь,Записки сумасшедшего,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Записки сумасшедшего.txt,matched,40503,32077
+d0062969f36a,Николай Гоголь,Коляска,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Коляска.txt,matched,22662,18264
+eaa388a8e25b,Николай Гоголь,Мёртвые души,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Мёртвые души.txt,matched,748543,596305
+0fb451b311c7,Николай Гоголь,Невский проспект,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Невский проспект.txt,matched,71347,57834
+b95a97193dfe,Николай Гоголь,Нос,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Нос.txt,matched,48757,39055
+6744ee8e53fd,Николай Гоголь,Ночи на вилле,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Ночи на вилле.txt,matched,4511,3733
+f8adcd7bbb7c,Николай Гоголь,"Повесть о том, как поссорился Иван Иванович с Иваном Никифоровичем",train,"G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Повесть о том, как поссорился Иван Иванович с Иваном Никифоровичем.txt",matched,91540,73081
+8341f6691127,Николай Гоголь,Портрет,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Портрет.txt,matched,113350,91834
+ab168808af6f,Николай Гоголь,Рим,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Рим.txt,matched,82863,67844
+a5adef3a7f3b,Николай Гоголь,Старосветские помещики,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Старосветские помещики.txt,matched,46061,37392
+bbe9e2bb9810,Николай Гоголь,Тарас Бульба,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Тарас Бульба.txt,matched,231842,185138
+273cfe4775b7,Николай Гоголь,Шинель,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gogol\Шинель.txt,matched,64894,52606
+65d7bcfbf7d6,Максим Горький,Бывшие люди,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Бывшие люди.txt,matched,113069,88338
+94f4194189f2,Максим Горький,В людях,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\В людях.txt,matched,539770,422000
+ae8af4c2b177,Максим Горький,В степи,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\В степи.txt,matched,21357,16523
+abcc31d04ca3,Максим Горький,Вывод,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Вывод.txt,matched,3903,3258
+7239393a10dc,Максим Горький,Город жёлтого дьявола,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Город жёлтого дьявола.txt,matched,22449,18229
+3619f0c7d7ae,Максим Горький,Двадцать шесть и одна,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Двадцать шесть и одна.txt,matched,26025,20445
+5d28019f379e,Максим Горький,Дело с застёжками,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Дело с застёжками.txt,matched,19995,15478
+1f8928e2fe2b,Максим Горький,Детство,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Детство.txt,matched,337677,262742
+0cfb3892e640,Максим Горький,Емельян Пиляй,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Емельян Пиляй.txt,matched,21592,16569
+7884bc5cdb0a,Максим Горький,Знахарка,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Знахарка.txt,matched,19316,15140
+05483146d9f0,Максим Горький,Коновалов,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Коновалов.txt,matched,92850,71944
+2492b75b2a72,Максим Горький,Ледоход,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Ледоход.txt,matched,38139,29508
+406efbb5f87d,Максим Горький,Ма-аленькая!...,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Ма-аленькая!....txt,matched,7900,5952
+b898a0adf6eb,Максим Горький,Макар Чудра,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Макар Чудра.txt,matched,22869,17599
+a1ea63f42205,Максим Горький,Мать,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Мать.txt,matched,560132,433338
+84bc05f8384f,Максим Горький,Мои университеты,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Мои университеты.txt,matched,223511,175234
+05793e7ba3a6,Максим Горький,На плотах,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\На плотах.txt,matched,22756,17493
+6290cfbf8be9,Максим Горький,Несвоевременные мысли,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Несвоевременные мысли.txt,matched,253890,206589
+3ac79894e5c4,Максим Горький,Озорник,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Озорник.txt,matched,34236,26915
+583c02dd0a06,Максим Горький,Песня о соколе,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Песня о соколе.txt,matched,8064,6423
+fd7bb9963b0d,Максим Горький,Проходимец,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Проходимец.txt,matched,66532,51464
+e71fb45daae5,Максим Горький,Рождение человека,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Рождение человека.txt,matched,17039,13251
+690e70e81415,Максим Горький,Сказки об Италии,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Сказки об Италии.txt,matched,248839,194345
+1f3564905cbb,Максим Горький,Скуки ради,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Скуки ради.txt,matched,29195,22919
+aa64e4a798ac,Максим Горький,Старуха Изергиль,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Старуха Изергиль.txt,matched,40004,30798
+033b1f41fc44,Максим Горький,Страсти-мордасти,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Страсти-мордасти.txt,matched,25933,19838
+ca4e0675ad57,Максим Горький,Фома Гордеев,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Фома Гордеев.txt,matched,485438,371784
+2d7bc3d1b043,Максим Горький,Челкаш,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Челкаш.txt,matched,59106,46102
+3fe97ccf9073,Максим Горький,Человек,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Человек.txt,matched,10917,8830
+5d5d39aa253e,Максим Горький,Ярмарка в Голтве,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Gorky\Ярмарка в Голтве.txt,matched,20714,16226
+fed98f2a0443,Лев Толстой,Альберт,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Альберт.txt,matched,50612,39687
+a7ee5dfca8d3,Лев Толстой,Алёша горшок,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Алёша горшок.txt,matched,9046,7160
+937eebb0c57c,Лев Толстой,Анна Каренина,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Анна Каренина.txt,matched,1708442,1342744
+5a21bc3503d5,Лев Толстой,Божеское и человеческое,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Божеское и человеческое.txt,matched,66906,53173
+881afa887fd7,Лев Толстой,Война и мир. Том 1,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Война и мир. Том 1.txt,matched,683697,543377
+ed67506bf6d8,Лев Толстой,Война и мир. Том 2,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Война и мир. Том 2.txt,matched,738344,585031
+9368f39da31a,Лев Толстой,Война и мир. Том 3,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Война и мир. Том 3.txt,matched,792759,634438
+568d162333e9,Лев Толстой,Война и мир. Том 4,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Война и мир. Том 4.txt,matched,683802,549219
+99c1f6c89155,Лев Толстой,Воскресение,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Воскресение.txt,matched,893429,708109
+1c779b611a0f,Лев Толстой,Два гусара,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Два гусара.txt,matched,110488,86898
+dbe00b89d534,Лев Толстой,Декабристы,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Декабристы.txt,matched,97770,77304
+33c869ed6cb1,Лев Толстой,Детство,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Детство.txt,matched,189339,150911
+cb70768b07ea,Лев Толстой,Дьявол,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Дьявол.txt,matched,81359,63447
+e32dbf3d10cb,Лев Толстой,Записки маркера,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Записки маркера.txt,matched,29637,22105
+407aa71da98f,Лев Толстой,Записки сумасшедшего,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Записки сумасшедшего.txt,matched,21402,16801
+ee6aae3fdf9a,Лев Толстой,Из записок князя Д. Нехлюдова (Люцерн),train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Из записок князя Д. Нехлюдова (Люцерн).txt,matched,49694,39964
+df44b58cd38f,Лев Толстой,Кавказский пленник,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Кавказский пленник.txt,matched,40718,31612
+f5a89cb0960f,Лев Толстой,Казаки,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Казаки.txt,matched,289430,225612
+106f87ea8261,Лев Толстой,Корней Васильев,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Корней Васильев.txt,matched,28503,22388
+1f8d4a338978,Лев Толстой,Крейцерова соната,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Крейцерова соната.txt,matched,153942,120381
+2452757a24b7,Лев Толстой,Метель,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Метель.txt,matched,53932,42578
+8480c738e275,Лев Толстой,Набег,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Набег.txt,matched,47022,37702
+a9069a36a669,Лев Толстой,Отец Сергий,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Отец Сергий.txt,matched,82177,64634
+88b37038fb21,Лев Толстой,Отрочество,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Отрочество.txt,matched,145317,115441
+da7ed851c444,Лев Толстой,Поликуша,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Поликуша.txt,matched,106038,83233
+77a69314ca1d,Лев Толстой,После бала,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\После бала.txt,matched,18494,14722
+24c3f925320f,Лев Толстой,Праведный судья,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Праведный судья.txt,matched,4511,3642
+42f2cd1e3de6,Лев Толстой,Работник Емельян и пустой барабан,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Работник Емельян и пустой барабан.txt,matched,12836,9858
+a87b97796272,Лев Толстой,Разжалованный,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Разжалованный.txt,matched,49384,38941
+6ff253fca312,Лев Толстой,Рубка леса,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Рубка леса.txt,matched,68718,54117
+407ff30ee711,Лев Толстой,Севастополь в августе 1855 года,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Севастополь в августе 1855 года.txt,matched,118521,93354
+3aa7413d8076,Лев Толстой,Севастополь в декабре месяце,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Севастополь в декабре месяце.txt,matched,30434,24499
+cf5c0c6cb35e,Лев Толстой,Севастополь в мае,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Севастополь в мае.txt,matched,84639,66147
+4069176b9026,Лев Толстой,Семейное счастье,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Семейное счастье.txt,matched,163166,127008
+2211fc3ceb78,Лев Толстой,Смерть Ивана Ильича,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Смерть Ивана Ильича.txt,matched,108488,86376
+909632534a74,Лев Толстой,Три смерти,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Три смерти.txt,matched,23348,18167
+4362414b4e28,Лев Толстой,Утро пемещика,validation,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Утро пемещика.txt,matched,98591,77350
+b501aa06c361,Лев Толстой,Хаджи-Мурат,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Хаджи-Мурат.txt,matched,226252,179065
+83ded5c04f35,Лев Толстой,Хозяин и работник,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Хозяин и работник.txt,matched,88599,69712
+4b76985a1312,Лев Толстой,Холстомер,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Холстомер.txt,matched,71408,56301
+a7d12bd1849f,Лев Толстой,Юность,test,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Юность.txt,matched,311347,248369
+b57508f11285,Лев Толстой,Ягоды,train,G:\Бурса\4 курс\Системы искусственного интеллекта\data\raw\RusLit\russian_literature\prose\Tolstoy\Ягоды.txt,matched,19785,15961

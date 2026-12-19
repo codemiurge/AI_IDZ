@@ -1,0 +1,12 @@
+{
+    "model": "TF-IDF + LinearSVC",
+    "train_accuracy": 1.0,
+    "train_macro_f1": 1.0,
+    "validation_accuracy": 0.9681647940074907,
+    "validation_macro_f1": 0.9645616975206392,
+    "ngram_range": [
+        2,
+        5
+    ],
+    "max_features": 150000
+}
